@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة رفع المشاريع إلى Appwrite</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6e8efb, #a777e3);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+            width: 100%;
+        }
+        
+        .header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
+        }
+        
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .container {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            width: 90%;
+            max-width: 800px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .config-section {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .config-title {
+            color: #2d3e50;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2d3e50;
+        }
+        
+        .input-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        .input-group input:focus {
+            border-color: #6e8efb;
+            outline: none;
+        }
+        
+        .save-config {
+            background-color: #2d3e50;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: background-color 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .save-config:hover {
+            background-color: #1a2636;
+        }
+        
+        .upload-section {
+            margin-bottom: 30px;
+        }
+        
+        .section-title {
+            color: #2d3e50;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .upload-option {
+            border: 2px dashed #6e8efb;
+            border-radius: 10px;
+            padding: 25px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background-color: rgba(110, 142, 251, 0.05);
+            margin-bottom: 20px;
+            position: relative;
+        }
+        
+        .upload-option:hover {
+            background-color: rgba(110, 142, 251, 0.1);
+        }
+        
+        .upload-icon {
+            font-size: 40px;
+            color: #6e8efb;
+            margin-bottom: 15px;
+        }
+        
+        .file-input {
+            display: none;
+        }
+        
+        .selection-info {
+            background-color: #2d3e50;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            margin-top: 15px;
+            display: inline-block;
+        }
+        
+        .selected-files {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .file-preview {
+            position: relative;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            height: 150px;
+            transition: transform 0.3s;
+        }
+        
+        .file-preview:hover {
+            transform: scale(1.05);
+        }
+        
+        .file-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .apk-preview {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: #f0f7ff;
+            border: 2px dashed #6e8efb;
+        }
+        
+        .file-info {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 8px;
+            font-size: 12px;
+        }
+        
+        .remove-btn {
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: #e74c3c;
+            font-size: 14px;
+        }
+        
+        .no-files {
+            text-align: center;
+            color: #777;
+            padding: 20px;
+            grid-column: 1 / -1;
+        }
+        
+        .counter {
+            background-color: #6e8efb;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            position: absolute;
+            top: -10px;
+            left: -10px;
+        }
+        
+        .status-message {
+            text-align: center;
+            padding: 10px;
+            margin: 15px 0;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+        
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        
+        .upload-btn {
+            background-color: #2d3e50;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: 600;
+            transition: background-color 0.3s;
+            width: 100%;
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .upload-btn:hover {
+            background-color: #1a2636;
+        }
+        
+        .upload-btn:disabled {
+            background-color: #95a5a6;
+            cursor: not-allowed;
+        }
+        
+        .progress-container {
+            height: 12px;
+            background-color: #ecf0f1;
+            border-radius: 6px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #6e8efb, #a777e3);
+            width: 0%;
+            transition: width 0.3s;
+        }
+        
+        .instructions {
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 30px;
+        }
+        
+        .instructions h3 {
+            color: #2d3e50;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .instructions ol {
+            padding-right: 20px;
+            line-height: 1.8;
+        }
+        
+        .instructions li {
+            margin-bottom: 10px;
+        }
+        
+        .config-status {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        @media (max-width: 768px) {
+            .selected-files {
+                grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            }
+            
+            .file-preview {
+                height: 120px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1><i class="fas fa-cloud-upload-alt"></i> منصة رفع المشاريع إلى Appwrite</h1>
+        <p>اختر من 6 إلى 7 صور وملف APK واحد</p>
+    </div>
+    
+    <div class="container">
+        <div class="config-section">
+            <h2 class="config-title"><i class="fas fa-cog"></i> إعدادات Appwrite</h2>
+            
+            <div class="input-group">
+                <label for="projectId">Project ID</label>
+                <input type="text" id="projectId" placeholder="أدخل Project ID الخاص بك">
+            </div>
+            
+            <div class="input-group">
+                <label for="bucketId">Bucket ID</label>
+                <input type="text" id="bucketId" placeholder="أدخل Bucket ID الخاص بك">
+            </div>
+            
+            <button id="saveConfig" class="save-config">
+                <i class="fas fa-save"></i> حفظ الإعدادات
+            </button>
+            
+            <div id="configStatus" class="config-status"></div>
+        </div>
+        
+        <div class="upload-section">
+            <h2 class="section-title"><i class="fas fa-images"></i> صور المشروع</h2>
+            <div class="upload-option" id="imagesUpload">
+                <div class="upload-icon">
+                    <i class="fas fa-file-image"></i>
+                </div>
+                <h3>انقر لاختيار الصور</h3>
+                <p>يجب اختيار من 6 إلى 7 صور للمشروع</p>
+                <div class="selection-info">
+                    <span id="selectedCount">0</span> من 7 صور مختارة
+                </div>
+                <input type="file" id="imagesInput" class="file-input" multiple accept="image/*">
+            </div>
+            
+            <div id="imagesStatus" class="status-message"></div>
+            
+            <h2 class="section-title"><i class="fas fa-image"></i> الصور المختارة</h2>
+            <div class="selected-files" id="imagesList">
+                <div class="no-files">
+                    <i class="fas fa-image" style="font-size: 40px; margin-bottom: 10px; color: #ccc;"></i>
+                    <p>لم يتم اختيار أي صور بعد</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="upload-section">
+            <h2 class="section-title"><i class="fas fa-mobile-alt"></i> ملف APK</h2>
+            <div class="upload-option" id="apkUpload">
+                <div class="upload-icon">
+                    <i class="fas fa-android"></i>
+                </div>
+                <h3>انقر لاختيار ملف APK</h3>
+                <p>اختر ملف APK واحد للمشروع</p>
+                <input type="file" id="apkInput" class="file-input" accept=".apk">
+            </div>
+            
+            <div id="apkStatus" class="status-message"></div>
+            
+            <h2 class="section-title"><i class="fas fa-file-alt"></i> ملف APK المختار</h2>
+            <div class="selected-files" id="apkList">
+                <div class="no-files">
+                    <i class="fas fa-file" style="font-size: 40px; margin-bottom: 10px; color: #ccc;"></i>
+                    <p>لم يتم اختيار أي ملف بعد</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+        
+        <div id="uploadStatus" class="status-message"></div>
+        
+        <button id="uploadBtn" class="upload-btn" disabled>
+            <i class="fas fa-cloud-upload-alt"></i> رفع المشروع إلى Appwrite
+        </button>
+    </div>
+    
+    <div class="container instructions">
+        <h3><i class="fas fa-info-circle"></i> تعليمات الرفع</h3>
+        <ol>
+            <li>أدخل Project ID و Bucket ID من لوحة تحكم Appwrite</li>
+            <li>انقر على "حفظ الإعدادات" لتخزين معلومات Appwrite</li>
+            <li>اختر من 6 إلى 7 صور للمشروع من خلال النقر على "اختيار الصور"</li>
+            <li>اختر ملف APK واحد للمشروع من خلال النقر على "اختيار ملف APK"</li>
+            <li>تأكد من أنك اخترت العدد الصحيح من الصور وملف APK</li>
+            <li>انقر على زر "رفع المشروع إلى Appwrite" لبدء الرفع</li>
+            <li>انتظر حتى اكتمال عملية الرفع</li>
+            <li>ستتلقى رسالة تأكيد عند اكتمال الرفع بنجاح</li>
+        </ol>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/appwrite@10.0.0"></script>
+    <script>
+        // تهيئة Appwrite SDK
+        const client = new Appwrite.Client();
+        const storage = new Appwrite.Storage(client);
+        
+        // عناصر DOM
+        const projectIdInput = document.getElementById('projectId');
+        const bucketIdInput = document.getElementById('bucketId');
+        const saveConfigBtn = document.getElementById('saveConfig');
+        const configStatus = document.getElementById('configStatus');
+        const imagesInput = document.getElementById('imagesInput');
+        const apkInput = document.getElementById('apkInput');
+        const imagesUpload = document.getElementById('imagesUpload');
+        const apkUpload = document.getElementById('apkUpload');
+        const imagesList = document.getElementById('imagesList');
+        const apkList = document.getElementById('apkList');
+        const uploadBtn = document.getElementById('uploadBtn');
+        const progressBar = document.getElementById('progressBar');
+        const imagesStatus = document.getElementById('imagesStatus');
+        const apkStatus = document.getElementById('apkStatus');
+        const uploadStatus = document.getElementById('uploadStatus');
+        const selectedCount = document.getElementById('selectedCount');
+        
+        // متغيرات التطبيق
+        const MAX_IMAGES = 7;
+        const MIN_IMAGES = 6;
+        let selectedImages = [];
+        let selectedApk = null;
+        let projectId = '';
+        let bucketId = '';
+        
+        // تحميل الإعدادات المحفوظة
+        function loadSavedConfig() {
+            const savedProjectId = localStorage.getItem('appwrite_projectId');
+            const savedBucketId = localStorage.getItem('appwrite_bucketId');
+            
+            if (savedProjectId) {
+                projectIdInput.value = savedProjectId;
+                projectId = savedProjectId;
+            }
+            
+            if (savedBucketId) {
+                bucketIdInput.value = savedBucketId;
+                bucketId = savedBucketId;
+            }
+            
+            if (savedProjectId && savedBucketId) {
+                configStatus.textContent = 'تم تحميل الإعدادات المحفوظة مسبقاً';
+                configStatus.className = 'config-status success';
+                
+                // تهيئة Appwrite بالإعدادات المحفوظة
+                initAppwrite();
+            }
+        }
+        
+        // حفظ الإعدادات
+        saveConfigBtn.addEventListener('click', saveConfig);
+        
+        function saveConfig() {
+            projectId = projectIdInput.value.trim();
+            bucketId = bucketIdInput.value.trim();
+            
+            if (!projectId || !bucketId) {
+                configStatus.textContent = 'يرجى ملء جميع الحقول';
+                configStatus.className = 'config-status error';
+                return;
+            }
+            
+            // حفظ الإعدادات في localStorage
+            localStorage.setItem('appwrite_projectId', projectId);
+            localStorage.setItem('appwrite_bucketId', bucketId);
+            
+            configStatus.textContent = 'تم حفظ الإعدادات بنجاح';
+            configStatus.className = 'config-status success';
+            
+            // تهيئة Appwrite بالإعدادات الجديدة
+            initAppwrite();
+        }
+        
+        // تهيئة Appwrite
+        function initAppwrite() {
+            client
+                .setEndpoint('https://cloud.appwrite.io/v1')
+                .setProject(projectId);
+                
+            uploadStatus.textContent = 'تم تهيئة Appwrite بنجاح، يمكنك الآن رفع الملفات';
+            uploadStatus.className = 'status-message success';
+            
+            // التحقق من جاهزية الرفع
+            checkUploadReady();
+        }
+        
+        // أحداث الرفع للصور
+        imagesUpload.addEventListener('click', () => imagesInput.click());
+        imagesInput.addEventListener('change', handleImageSelection);
+        
+        // أحداث الرفع لملف APK
+        apkUpload.addEventListener('click', () => apkInput.click());
+        apkInput.addEventListener('change', handleApkSelection);
+        
+        // حدث عند النقر على زر الرفع
+        uploadBtn.addEventListener('click', startUpload);
+        
+        // معالجة اختيار الصور
+        function handleImageSelection(e) {
+            if (!this.files.length) return;
+            
+            const newFiles = Array.from(this.files);
+            
+            // التحقق من عدم تجاوز الحد الأقصى
+            if (selectedImages.length + newFiles.length > MAX_IMAGES) {
+                showStatus(imagesStatus, `يمكنك اختيار ${MAX_IMAGES} صور كحد أقصى فقط`, 'error');
+                return;
+            }
+            
+            // إضافة الملفات الجديدة إلى القائمة
+            selectedImages = [...selectedImages, ...newFiles];
+            
+            // عرض الصور المختارة
+            displaySelectedImages();
+            
+            // التحقق من جاهزية الرفع
+            checkUploadReady();
+            
+            // إعادة تعيين حقل الإدخال
+            this.value = '';
+        }
+        
+        // معالجة اختيار APK
+        function handleApkSelection(e) {
+            if (!this.files.length) return;
+            
+            selectedApk = this.files[0];
+            displaySelectedApk();
+            
+            // التحقق من جاهزية الرفع
+            checkUploadReady();
+            
+            // إعادة تعيين حقل الإدخال
+            this.value = '';
+        }
+        
+        // عرض الصور المختارة
+        function displaySelectedImages() {
+            // تحديث العداد
+            selectedCount.textContent = selectedImages.length;
+            
+            // تحديث رسالة الحالة
+            updateImagesStatus();
+            
+            if (!selectedImages.length) {
+                imagesList.innerHTML = '<div class="no-files"><i class="fas fa-image" style="font-size: 40px; margin-bottom: 10px; color: #ccc;"></i><p>لم يتم اختيار أي صور بعد</p></div>';
+                return;
+            }
+            
+            imagesList.innerHTML = '';
+            selectedImages.forEach((file, index) => {
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    const filePreview = document.createElement('div');
+                    filePreview.className = 'file-preview';
+                    
+                    filePreview.innerHTML = `
+                        <div class="counter">${index + 1}</div>
+                        <img src="${e.target.result}" alt="${file.name}">
+                        <button class="remove-btn" data-index="${index}" data-type="image">
+                            <i class="fas fa-times"></i>
+                        </button>
+                        <div class="file-info">
+                            <div>${truncateFileName(file.name, 20)}</div>
+                            <div>${formatFileSize(file.size)}</div>
+                        </div>
+                    `;
+                    
+                    imagesList.appendChild(filePreview);
+                    
+                    // إضافة حدث إزالة الصورة
+                    const removeBtn = filePreview.querySelector('.remove-btn');
+                    removeBtn.addEventListener('click', (event) => {
+                        event.stopPropagation();
+                        selectedImages.splice(index, 1);
+                        displaySelectedImages();
+                        checkUploadReady();
+                    });
+                };
+                
+                reader.readAsDataURL(file);
+            });
+        }
+        
+        // عرض APK المختار
+        function displaySelectedApk() {
+            if (!selectedApk) {
+                apkList.innerHTML = '<div class="no-files"><i class="fas fa-file" style="font-size: 40px; margin-bottom: 10px; color: #ccc;"></i><p>لم يتم اختيار أي ملف بعد</p></div>';
+                return;
+            }
+            
+            apkList.innerHTML = '';
+            const filePreview = document.createElement('div');
+            filePreview.className = 'file-preview apk-preview';
+            
+            filePreview.innerHTML = `
+                <div class="upload-icon">
+                    <i class="fas fa-android"></i>
+                </div>
+                <button class="remove-btn" data-type="apk">
+                    <i class="fas fa-times"></i>
+                </button>
+                <div class="file-info">
+                    <div>${truncateFileName(selectedApk.name, 20)}</div>
+                    <div>${formatFileSize(selectedApk.size)}</div>
+                </div>
+            `;
+            
+            apkList.appendChild(filePreview);
+            
+            // إضافة حدث إزالة الملف
+            const removeBtn = filePreview.querySelector('.remove-btn');
+            removeBtn.addEventListener('click', (event) => {
+                event.stopPropagation();
+                selectedApk = null;
+                displaySelectedApk();
+                checkUploadReady();
+            });
+        }
+        
+        // تحديث رسالة حالة الصور
+        function updateImagesStatus() {
+            if (selectedImages.length === 0) {
+                showStatus(imagesStatus, 'لم تقم باختيار أي صور بعد', '');
+            } else if (selectedImages.length < MIN_IMAGES) {
+                showStatus(imagesStatus, `تحذير: تحتاج إلى اختيار ${MIN_IMAGES - selectedImages.length} صور أخرى على الأقل`, 'error');
+            } else if (selectedImages.length === MIN_IMAGES) {
+                showStatus(imagesStatus, 'ممتاز! لقد اخترت الحد الأدنى المطلوب من الصور', 'success');
+            } else if (selectedImages.length === MAX_IMAGES) {
+                showStatus(imagesStatus, 'لقد وصلت إلى الحد الأقصى لعدد الصور المسموح به', 'success');
+            } else {
+                showStatus(imagesStatus, `يمكنك إضافة ${MAX_IMAGES - selectedImages.length} صور أخرى`, '');
+            }
+        }
+        
+        // التحقق من جاهزية الرفع
+        function checkUploadReady() {
+            const hasEnoughImages = selectedImages.length >= MIN_IMAGES && selectedImages.length <= MAX_IMAGES;
+            const hasApk = selectedApk !== null;
+            const hasConfig = projectId && bucketId;
+            
+            uploadBtn.disabled = !(hasEnoughImages && hasApk && hasConfig);
+            
+            if (hasEnoughImages && hasApk && hasConfig) {
+                showStatus(uploadStatus, 'جاهز للرفع! انقر على زر الرفع لبدء عملية الرفع إلى Appwrite', 'success');
+            } else if (!hasConfig) {
+                showStatus(uploadStatus, 'يجب إدخال Project ID و Bucket ID أولاً', 'error');
+            } else {
+                showStatus(uploadStatus, 'يجب اختيار من 6 إلى 7 صور وملف APK واحد لتمكين الرفع', 'error');
+            }
+        }
+        
+        // بدء عملية الرفع
+        async function startUpload() {
+            if (!validateSelection()) {
+                return;
+            }
+            
+            uploadBtn.disabled = true;
+            showStatus(uploadStatus, 'جاري رفع الملفات إلى Appwrite...', '');
+            
+            try {
+                const totalFiles = selectedImages.length + 1;
+                let uploadedCount = 0;
+                
+                // رفع الصور
+                for (const imageFile of selectedImages) {
+                    const fileId = Appwrite.ID.unique();
+                    await storage.createFile(bucketId, fileId, imageFile);
+                    uploadedCount++;
+                    updateProgress(uploadedCount, totalFiles);
+                }
+                
+                // رفع APK
+                const apkFileId = Appwrite.ID.unique();
+                await storage.createFile(bucketId, apkFileId, selectedApk);
+                uploadedCount++;
+                updateProgress(uploadedCount, totalFiles);
+                
+                showStatus(uploadStatus, 'تم رفع المشروع بنجاح إلى Appwrite!', 'success');
+                
+            } catch (error) {
+                console.error('Error uploading files:', error);
+                showStatus(uploadStatus, `فشل في رفع الملفات: ${error.message}`, 'error');
+            } finally {
+                uploadBtn.disabled = false;
+            }
+        }
+        
+        // التحقق من صحة الملفات المختارة
+        function validateSelection() {
+            if (!projectId || !bucketId) {
+                showStatus(uploadStatus, 'يجب إدخال Project ID و Bucket ID أولاً', 'error');
+                return false;
+            }
+            
+            if (selectedImages.length < MIN_IMAGES) {
+                showStatus(uploadStatus, `تحذير: تحتاج إلى اختيار ${MIN_IMAGES - selectedImages.length} صور أخرى على الأقل`, 'error');
+                return false;
+            }
+            
+            if (selectedImages.length > MAX_IMAGES) {
+                showStatus(uploadStatus, `يمكنك رفع ${MAX_IMAGES} صور كحد أقصى فقط`, 'error');
+                return false;
+            }
+            
+            if (!selectedApk) {
+                showStatus(uploadStatus, 'يجب اختيار ملف APK واحد', 'error');
+                return false;
+            }
+            
+            return true;
+        }
+        
+        // تحديث شريط التقدم
+        function updateProgress(uploaded, total) {
+            const progressPercentage = (uploaded / total) * 100;
+            progressBar.style.width = progressPercentage + '%';
+        }
+        
+        // عرض رسالة حالة
+        function showStatus(element, message, type) {
+            element.textContent = message;
+            element.className = 'status-message ' + type;
+        }
+        
+        // تقصير اسم الملف إذا كان طويلاً
+        function truncateFileName(name, maxLength) {
+            if (name.length <= maxLength) return name;
+            return name.substring(0, maxLength - 3) + '...';
+        }
+        
+        // تنسيق حجم الملف
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 بايت';
+            const k = 1024;
+            const sizes = ['بايت', 'ك.ب', 'م.ب', 'ج.ب'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+        
+        // تهيئة أولية
+        loadSavedConfig();
+        updateImagesStatus();
+        checkUploadReady();
+    </script>
+</body>
+</html>
